@@ -15,7 +15,18 @@ const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,1800);came
 const composer=new EffectComposer(renderer);composer.addPass(new RenderPass(scene,camera));const bloom=new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.012,.035,.96);composer.addPass(bloom);
 const hemiLight=new THREE.HemisphereLight(0xe2edf5,0x5b554b,.82);scene.add(hemiLight);const fill=new THREE.DirectionalLight(0xd8e2eb,.62);fill.position.set(55,32,65);scene.add(fill);const sunLight=new THREE.DirectionalLight(0xffe8d1,2.0);sunLight.position.set(-80,110,35);sunLight.castShadow=true;sunLight.shadow.mapSize.set(3072,3072);sunLight.shadow.camera.left=-55;sunLight.shadow.camera.right=55;sunLight.shadow.camera.top=70;sunLight.shadow.camera.bottom=-70;sunLight.shadow.bias=-.00025;scene.add(sunLight);sunLight.target.position.set(0,0,-40);scene.add(sunLight.target);
 const track=new TrackManager(scene);track.onLighting=({exposure,hemi:hemiIntensity,sun:sunIntensity,storm})=>{renderer.toneMappingExposure=exposure;hemiLight.intensity=hemiIntensity;sunLight.intensity=sunIntensity;sunLight.userData.baseIntensity=sunIntensity;fill.intensity=storm?1.25:1.55;};track.onLightning=()=>{sunLight.intensity=7;setTimeout(()=>{sunLight.intensity=sunLight.userData.baseIntensity??1.25;},90);};const player=new BikeController(scene,0x13cfc2);const audio=new AudioEngine();let combat;let started=false,paused=false,finished=false,elapsed=0,raceTime=0,nextCheckpoint=2100,checkpointIndex=0,bestTime=(()=>{try{return Number(localStorage.getItem('coastline-best-time')||0)}catch(e){return 0}})();const keys={w:false,a:false,s:false,d:false,shift:false,f:false};let cameraLook=new THREE.Vector3(0,1.1,-22),cameraVelocity=new THREE.Vector3();
-function hitToast(message,level=0){const toast=$('toast');toast.textContent=message;toast.classList.add('show');clearTimeout(hitToast.timer);hitToast.timer=setTimeout(()=>toast.classList.remove('show'),850);if(level>0){hitstop=0;punch=level;shake=0;$('combat-flash').style.opacity='.8';setTimeout(()=>$('combat-flash').style.opacity='0',90);}}
+function hitToast(message,level=0){
+    const toast=$('toast');
+    toast.textContent=message;
+    toast.classList.add('show');
+    clearTimeout(hitToast.timer);
+    hitToast.timer=setTimeout(()=>toast.classList.remove('show'),850);
+
+    if(level>0){
+        $('combat-flash').style.opacity='.8';
+        setTimeout(()=>$('combat-flash').style.opacity='0',90);
+    }
+}
 combat=new CombatSystem(scene,player,audio,hitToast);
 const bikeChoice=$('bike-choice'),riderChoice=$('rider-choice'),weatherChoice=$('weather-choice'),weatherSelect=$('weather-select');
 function applyGarageChoices(){player.applyBikePreset(bikeChoice?.value||'Kawasaki');player.applyRiderPreset(riderChoice?.value||'Street');track.setWeather(weatherChoice?.value||'clear');}
