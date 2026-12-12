@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <meta name="theme-color" content="#10131d" />
+  <title>COASTLINE // REDLINE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css" />
+  <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+  <div id="game-root">
+    <canvas id="game"></canvas>
+    <div class="vignette"></div><div class="scanlines"></div>
+    <header class="topbar glass">
+      <div class="brand"><span class="brand-mark">C</span><div><b>COASTLINE</b><small>REDLINE PROTOCOL</small></div></div>
+      <div class="race-meta"><span class="live-dot"></span> LIVE EVENT <i></i> <span id="stage-name">CLIFFSIDE RUN</span> <label class="weather-control">WEATHER <select id="weather-select" aria-label="Select weather"><option value="clear">Clear</option><option value="cloudy">Cloudy</option><option value="rain">Rain</option><option value="storm">Storm</option><option value="fog">Fog</option><option value="snow">Snow</option></select></label></div>
+      <button id="pause-btn" class="icon-btn" aria-label="Pause">Ⅱ</button>
+    </header>
+    <section class="left-stack">
+      <div class="position-card glass"><small>POSITION</small><div><strong id="position">01</strong><span>/ 07</span></div><em>FINAL RUN</em><small class="combat-score">KOs <b id="ko-count">00</b> · COMBO <b id="combo-count">0×</b></small></div>
+      <div class="objective glass"><small>RACE OBJECTIVE</small><b>OWN THE COAST</b><span id="checkpoint-label">CHECKPOINT 1 / 4</span><div class="progress-track"><i id="race-progress"></i></div><div class="race-clock"><span>RACE TIME</span><b id="race-time">00:00.00</b></div></div>
+    </section>
+    <section class="right-stack">
+      <div class="nitro-card glass"><div><small>NITRO SYSTEM</small><b id="nitro-label">READY</b></div><div class="nitro-track"><i id="nitro-bar"></i></div><span>SHIFT TO ENGAGE</span></div>
+    </section>
+    <section class="race-map glass" aria-label="Live route map">
+      <div class="map-heading"><span>ROUTE / LIVE POSITION</span><b id="map-progress">0%</b></div>
+      <canvas id="route-map" width="420" height="220"></canvas>
+      <div class="map-legend"><i></i> YOU <span>●</span> RIVALS</div>
+    </section>
+    <section class="speed-card glass bottom-console">
+      <div class="console-heading"><small>RIDER INSTRUMENTS</small><span class="console-live"><i></i> LIVE</span></div>
+      <div class="analog-cluster">
+        <div class="dial speed-dial"><div class="dial-caption">SPEED</div><div class="dial-scale"><span>0</span><span>60</span><span>120</span><span>180</span><span>240</span><span>300</span></div><div class="dial-needle" id="speed-needle"></div><div class="dial-hub"></div><div class="dial-readout"><b id="speed">000</b><small>KM/H</small></div></div>
+        <div class="dial rpm-dial"><div class="dial-caption">TACH</div><div class="dial-scale"><span>0</span><span>2</span><span>4</span><span>6</span><span>8</span><span>10</span><span>12</span></div><div class="dial-needle" id="rpm-needle"></div><div class="dial-hub"></div><div class="dial-readout"><b id="rpm">1.2</b><small>×1000 RPM</small></div></div>
+      </div>
+      <div class="console-bottom"><span>GEAR <b id="gear">1</b></span><div class="rpm-track"><i id="rpm-bar"></i></div><span class="engine-state" id="engine-state">IDLE</span></div>
+    </section>
+    <footer class="bottom-hud">
+      <div class="health glass"><div class="hud-label"><span>RIDER INTEGRITY</span><b id="health-value">100%</b></div><div class="health-track"><i id="health-bar"></i></div></div>
+      <div class="weapon glass"><div class="weapon-icon">⚔</div><div><small>LOADOUT</small><b id="weapon-name">BARE KNUCKLES</b><span id="weapon-hint">Q / E STRIKE · SPACE KICK · F BLOCK</span></div><div class="weapon-count" id="weapon-count">∞</div></div>
+      <div class="lap glass"><small>DISTANCE</small><b id="distance">0.0 <i>KM</i></b><span>8.4 KM CIRCUIT</span></div>
+    </footer>
+    <div id="combat-flash"></div><div id="toast" class="toast glass">NITRO READY</div>
+    <div id="boot-error" class="boot-error hidden" role="alert">
+      <b>GAME COULD NOT START</b>
+      <span id="boot-error-message">Check that the game is being served from a local web server.</span>
+    </div>
+    <div id="start-screen" class="overlay">
+      <div class="start-panel"><div class="eyebrow"><span></span> ILLEGAL STREET SERIES · 2026</div><h1>RIDE<br><i>OR</i> <b>RUST.</b></h1><p>Punch, pipe, chain and kick your way through six rival riders. No clean finishes.</p>
+        <div class="start-stats"><div><b>06</b><span>RIVALS</span></div><div><b>08.4</b><span>KM CIRCUIT</span></div><div><b>∞</b><span>BAD DECISIONS</span></div></div>
+        <div class="garage-options">
+          <label>BIKE / LIVERY <select id="bike-choice"><option value="Kawasaki">Kawasaki Ninja ZX-10R</option><option value="Honda">Honda CBR1000RR-R</option><option value="Yamaha">Yamaha YZF-R1</option><option value="MotoGP">MotoGP Prototype</option><option value="Ducati">Ducati Panigale V4</option><option value="Suzuki">Suzuki GSX-R1000</option></select></label>
+          <label>RIDER <select id="rider-choice"><option>Street</option><option>Racer</option><option>Outlaw</option><option>Neon</option></select></label>
+          <label>WEATHER <select id="weather-choice"><option value="clear">Clear sunset</option><option value="cloudy">Cloudy</option><option value="rain">Rain</option><option value="storm">Thunderstorm</option><option value="fog">Fog</option><option value="snow">Snow</option></select></label>
+        </div>
+        <button id="start-btn" type="button" class="start-btn">IGNITE ENGINE <span>→</span></button>
+        <div class="controls"><span><b>W / S</b> THROTTLE / BRAKE</span><span><b>A / D</b> STEER</span><span><b>SHIFT</b> NITRO</span><span><b>F</b> BLOCK</span><span><b>Q / E</b> LEFT / RIGHT SWING</span><span><b>SPACE</b> KICK</span><span><b>F</b> BLOCK / PARRY</span><span><b>LEFT / RIGHT CLICK</b> STRIKE</span></div>
+        <small class="audio-note">CLICK TO ENABLE PROCEDURAL ENGINE AUDIO</small>
+      </div>
+    </div>
+    <div id="pause-screen" class="overlay hidden"><div class="pause-panel"><div class="eyebrow">RACE SUSPENDED</div><h2>TAKE A<br><i>BREATHER.</i></h2><button id="resume-btn" class="start-btn">BACK TO THE ROAD →</button><button id="restart-btn" class="text-btn">RESTART RUN</button></div></div>
+    <div id="crash-screen" class="crash-banner hidden"><b>WIPEOUT</b><span>GETTING BACK IN THE SADDLE</span></div>
+    <div id="finish-screen" class="overlay hidden"><div class="pause-panel finish-panel"><div class="eyebrow">COASTLINE // REDLINE · RACE COMPLETE</div><h2>RUN<br><i>FINISHED.</i></h2><div class="finish-stats"><div><small>YOUR TIME</small><b id="finish-time">00:00.00</b></div><div><small>BEST TIME</small><b id="finish-best">--:--.--</b></div><div><small>POSITION</small><b id="finish-position">01 / 07</b></div></div><button id="finish-retry" class="start-btn">RACE AGAIN →</button></div></div>
+    <div class="mobile-controls"><button data-key="a">◀</button><button data-key="w">THR</button><button data-key="d">▶</button><button data-key="s">BRK</button><button data-key="shift">N₂O</button><button data-key="q">LEFT</button><button data-key="e">RIGHT</button><button data-key="space">KICK</button><button data-key="f">BLOCK</button></div>
+  </div>
+  <script>
+    window.addEventListener('error', function (event) {
+      var panel = document.getElementById('boot-error');
+      var message = document.getElementById('boot-error-message');
+      if (panel && message) {
+        message.textContent = event.message || 'A game file failed to load. Start the game using the local server instructions in README.md.';
+        panel.classList.remove('hidden');
+      }
+    });
+    window.addEventListener('unhandledrejection', function (event) {
+      var panel = document.getElementById('boot-error');
+      var message = document.getElementById('boot-error-message');
+      if (panel && message) {
+        message.textContent = String(event.reason || 'A game initialization error occurred.');
+        panel.classList.remove('hidden');
+      }
+    });
+  </script>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
